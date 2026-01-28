@@ -1,24 +1,28 @@
 #!/usr/bin/env bash
 
-# Evitar ejecución como root para ciertas partes, pero requerir sudo para apt
 if [ "$EUID" -ne 0 ]; then 
-  echo "[-] Por favor, ejecuta el script con sudo: sudo ./parrot_pro_tiling.sh"
+  echo "[-] Por favor, ejecuta con sudo."
   exit 1
 fi
 
 USER_NAME=$(logname)
 USER_HOME=$(eval echo "~$USER_NAME")
 
-echo "--- [Iniciando Despliegue de Entorno de Alto Rendimiento] ---"
+echo "[*] Corrigiendo dependencias para Parrot 7..."
 
-# 1. ACTUALIZACIÓN E INSTALACIÓN DE DEPENDENCIAS
-echo "[*] Instalando herramientas core y librerías XCB..."
-apt update && apt install -y \
-    bspwm sxhkd polybar picom rofi kitty zsh neovim \
-    bat lsd build-essential git vim xcb libxcb-util0-dev \
+# Eliminamos 'xcb' y nos aseguramos de que zsh esté presente
+apt update
+apt install -y zsh bspwm sxhkd polybar picom rofi kitty neovim \
+    bat lsd build-essential git vim libxcb1-dev libxcb-util-dev \
     libxcb-ewmh-dev libxcb-randr0-dev libxcb-icccm4-dev \
     libxcb-keysyms1-dev libxcb-xinerama0-dev libasound2-dev \
     libxcb-xtest0-dev libxcb-shape0-dev feh fontconfig unzip curl
+
+# Verificación de ZSH para Oh My Zsh
+if ! command -v zsh >/dev/null 2>&1; then
+    echo "[-] Error crítico: zsh no se pudo instalar. Revisa tu conexión o repositorios."
+    exit 1
+fi
 
 # 2. INSTALACIÓN DE NERD FONTS (JetBrainsMono)
 echo "[*] Descargando e instalando JetBrainsMono Nerd Font..."
